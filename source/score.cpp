@@ -1,25 +1,26 @@
 #include "score.h"
 #include "console.h"
-
 #include <iostream>
 #include <sstream>
 
-
 score::score()
-{}
+{
+}
 
 score::score(const std::string& name)
 {
-	memcpy(this->name, name.data(), min(name.size(), sizeof(this->name)));
+    memcpy(this->name, name.data(), min(name.size(), sizeof(this->name)));
 }
 
 void score::save(const std::string& filepath) const
 {
-    if (FILE* file = nullptr; !fopen_s(&file, filepath.c_str(), "ab")) {
+    if (FILE* file = nullptr; !fopen_s(&file, filepath.c_str(), "ab"))
+    {
         fwrite(this, sizeof(*this), 1, file);
         fclose(file);
     }
-    else {
+    else
+    {
         std::cout << "File \"" << filepath << "\" error" << std::endl;
     }
 }
@@ -27,7 +28,8 @@ void score::save(const std::string& filepath) const
 std::vector<score> score::load(const std::string& filepath)
 {
     FILE* file = nullptr;
-    if (fopen_s(&file, filepath.c_str(), "rb")) {
+    if (fopen_s(&file, filepath.c_str(), "rb"))
+    {
         std::cout << "File \"" << filepath << "\" error" << std::endl;
         return {};
     }
@@ -35,7 +37,7 @@ std::vector<score> score::load(const std::string& filepath)
     fseek(file, 0, SEEK_END);
     const int byte_size = ftell(file);
     rewind(file);
-    
+
     std::vector<score> scores(byte_size / sizeof(score));
     fread(scores.data(), sizeof(score), scores.size(), file);
     fclose(file);
@@ -46,28 +48,30 @@ std::vector<score> score::load(const std::string& filepath)
 void score::list(const std::string& filepath, const size& frame_size)
 {
     std::vector<score> scores = load(filepath);
-    if (scores.empty()) {
+    if (scores.empty())
         return;
-    }
 
-    for (uint64_t i = 0; i < scores.size(); i++) {
-        for (uint64_t j = i; j < scores.size(); j++) {
-            if ((scores[j].pillars > scores[i].pillars) || (scores[j].pillars == scores[i].pillars && scores[j].spaces < scores[i].spaces)) {
+    for (uint64_t i = 0; i < scores.size(); i++)
+    {
+        for (uint64_t j = i; j < scores.size(); j++)
+        {
+            if ((scores[j].pillars > scores[i].pillars) ||
+                (scores[j].pillars == scores[i].pillars && scores[j].spaces < scores[i].spaces))
+            {
                 std::swap(scores[i], scores[j]);
             }
         }
     }
 
     int longest_name = 0;
-    for (auto& score : scores) {
-        if (const int temp_len = (int) std::string(score.name).size(); temp_len > longest_name) {
+    for (auto& score : scores)
+        if (const int temp_len = (int)std::string(score.name).size(); temp_len > longest_name)
             longest_name = temp_len;
-        }
-    }
     longest_name += 1;
 
     console::clear();
-    for (uint64_t i = 0; i < scores.size(); i++) {
+    for (uint64_t i = 0; i < scores.size(); i++)
+    {
         std::stringstream stream;
         stream.width(5);
         stream << (i + 1);
@@ -86,8 +90,8 @@ void score::list(const std::string& filepath, const size& frame_size)
         stream << std::fixed;
         stream << scores[i].time;
         const std::string to_print = stream.str();
-        
-        console::move_cursor(frame_size.width / 2 - (int) to_print.size() / 2, (int) (2 + i));
+
+        console::move_cursor(frame_size.width / 2 - (int)to_print.size() / 2, (int)(2 + i));
         std::cout << to_print;
     }
     std::cin.get();
@@ -96,27 +100,27 @@ void score::list(const std::string& filepath, const size& frame_size)
 void score::list(const std::string& filepath, const std::string& name, const size& frame_size)
 {
     std::vector<score> scores = load(filepath);
-    if (scores.empty()) {
+    if (scores.empty())
         return;
-    }
 
     std::vector<score> temp = {};
-    for (auto& score : scores) {
-        if (std::string(score.name) == name) {
+    for (auto& score : scores)
+        if (std::string(score.name) == name)
             temp.push_back(score);
-        }
-    }
     scores = temp;
 
     console::clear();
-    if (scores.empty()) {
+    if (scores.empty())
+    {
         const std::string message = "There are no available scores for this player!";
-        console::move_cursor(frame_size.width / 2 - (int) message.size() / 2, frame_size.height / 2 - 2);
+        console::move_cursor(frame_size.width / 2 - (int)message.size() / 2, frame_size.height / 2 - 2);
         std::cout << message;
     }
-    else {
-        const int name_len = (int) name.size() + 1;
-        for (uint64_t i = 0; i < scores.size(); i++) {
+    else
+    {
+        const int name_len = (int)name.size() + 1;
+        for (uint64_t i = 0; i < scores.size(); i++)
+        {
             std::stringstream ss;
             ss.width(5);
             ss << (i + 1);
@@ -136,7 +140,7 @@ void score::list(const std::string& filepath, const std::string& name, const siz
             ss << scores[i].time;
             const std::string to_print = ss.str();
 
-            console::move_cursor(frame_size.width / 2 - (int) to_print.size() / 2, (int) (2 + i));
+            console::move_cursor(frame_size.width / 2 - (int)to_print.size() / 2, (int)(2 + i));
             std::cout << to_print;
         }
     }

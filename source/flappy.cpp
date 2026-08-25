@@ -1,15 +1,11 @@
 #include "flappy.h"
-
 #include "pillar.h"
-
 #include "console.h"
 #include "score.h"
 #include "frame.h"
 #include "timer.h"
-
 #include <iostream>
 #include <vector>
-
 
 static const std::string scores_file = "scores.bin";
 
@@ -24,7 +20,7 @@ void flappy::login()
 {
     console::clear();
     console::title("Please login!");
-    
+
     console::move_cursor(frame_size_.width / 2 - 17, frame_size_.height / 2 - 1);
     printf("Enter your name: ");
     std::string name_input = {};
@@ -53,8 +49,10 @@ void flappy::menu()
     int arrow_pos = 0;
 
     console::clear();
-    while (chosen != 4) {
-        switch (chosen) {
+    while (chosen != 4)
+    {
+        switch (chosen)
+        {
         case 0:
             game();
 
@@ -64,21 +62,21 @@ void flappy::menu()
 
         case 1:
             login();
-            
+
             chosen = -1;
             console::clear();
             break;
 
         case 2:
             score::list(scores_file, frame_size_);
-            
+
             chosen = -1;
             console::clear();
             break;
 
         case 3:
             search();
-            
+
             chosen = -1;
             console::clear();
             break;
@@ -103,33 +101,32 @@ void flappy::menu()
             printf("             /_/   /_/    /____/                           ");
 
             char key_input = 0;
-            while (key_input != 13 && key_input != ' ') {
+            while (key_input != 13 && key_input != ' ')
+            {
                 console::hide_cursor();
-                
+
                 key_input = console::read_input();
-                if (key_input == 72 && arrow_pos > 0) {
+                if (key_input == 72 && arrow_pos > 0)
+                {
                     arrow_pos--;
                     key_input = 0;
                 }
-                else if (key_input == 80 && arrow_pos < 4) {
+                else if (key_input == 80 && arrow_pos < 4)
+                {
                     arrow_pos++;
                     key_input = 0;
                 }
 
-                std::string menu_strings[5] = {
-                    "   Play!   ",
-                    "   Relog   ",
-                    "   Score   ",
-                    "   Find!   ",
-                    "   Quit!   "
-                };
+                std::string menu_strings[5] = {"   Play!   ", "   Relog   ", "   Score   ", "   Find!   ",
+                                               "   Quit!   "};
 
                 menu_strings[arrow_pos][0] = '>';
                 menu_strings[arrow_pos][1] = '>';
                 menu_strings[arrow_pos][9] = '<';
                 menu_strings[arrow_pos][10] = '<';
 
-                for (int i = 0; i < 5; i++) {
+                for (int i = 0; i < 5; i++)
+                {
                     console::move_cursor((frame_size_.width / 2) - 6, (frame_size_.height / 2) + (i - 1));
                     std::cout << menu_strings[i];
                 }
@@ -152,7 +149,8 @@ void flappy::game()
     std::vector<pillar> pillars((frame_size_.width / 20) + 2);
     frame frame(frame_size_);
 
-    for (uint64_t i = 0; i < pillars.size(); i++) {
+    for (uint64_t i = 0; i < pillars.size(); i++)
+    {
         pillars[i].x = frame_size_.width + 2.0f + (i * 20.0f);
         pillars[i].y = (rand() % (frame_size_.height - 15)) + 5.0f;
     }
@@ -160,18 +158,21 @@ void flappy::game()
     console::clear();
     bool running = true;
     timer timer;
-    
-    while (running) {
+
+    while (running)
+    {
         const float delta_t = timer.get_interval();
         const char key = console::read_input();
         frame.clear();
 
-        for (auto& pillar : pillars) {
+        for (auto& pillar : pillars)
+        {
             score.pillars += pillar.phys(frame_size_, delta_t);
             pillar.draw(frame, frame_size_);
         }
 
-        if (key == ' ') {
+        if (key == ' ')
+        {
             player_.velocity -= 10;
             score.spaces++;
         }

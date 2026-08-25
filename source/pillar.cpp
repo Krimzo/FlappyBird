@@ -1,25 +1,26 @@
 #include "pillar.h"
-
 #include <functional>
 
-
 pillar::pillar()
-{}
+{
+}
 
-pillar::pillar(const float x, const float y)
-    : x(x), y(y)
-{}
+pillar::pillar(const float x, const float y) : x(x), y(y)
+{
+}
 
 int pillar::phys(const size& frame_size, const float delta_t)
 {
     x -= speed * delta_t;
 
-    if (x <= -4) {
+    if (x <= -4)
+    {
         x = frame_size.width + std::abs(x) + 30.0f;
         y = (rand() % (frame_size.height - 15)) + 5.0f;
-        can_pass = true; 
+        can_pass = true;
     }
-    else if (x <= (frame_size.width / 4.0f - 1.0f) && can_pass) {
+    else if (x <= (frame_size.width / 4.0f - 1.0f) && can_pass)
+    {
         can_pass = false;
         return 1;
     }
@@ -29,29 +30,26 @@ int pillar::phys(const size& frame_size, const float delta_t)
 void pillar::draw(const frame& frame, const size& frame_size) const
 {
     static const std::function in_frame = [](const int pos_x, const int pos_y, const size& size) {
-        if (pos_x >= 0 && pos_x < size.width && pos_y >= 0 && pos_y < size.height) {
+        if (pos_x >= 0 && pos_x < size.width && pos_y >= 0 && pos_y < size.height)
             return true;
-        }
         return false;
     };
 
-    for (int pos_y = 0; pos_y < (y - 2); pos_y++) {
-        const int x_len = (int) (pos_y < (pos_y - 4) ? x + 3 : x + 4);
-        const int x_start = (int) (pos_y < (pos_y - 4) ? x - 1 : x - 2);
-        for (int pos_x = x_start; pos_x < x_len; pos_x++) {
-            if (in_frame(pos_x, pos_y, frame_size)) {
-                ((char*) frame.data.data())[pos_y * frame_size.width + pos_x] = '#';
-            }
-        }
+    for (int pos_y = 0; pos_y < (y - 2); pos_y++)
+    {
+        const int x_len = (int)(pos_y < (pos_y - 4) ? x + 3 : x + 4);
+        const int x_start = (int)(pos_y < (pos_y - 4) ? x - 1 : x - 2);
+        for (int pos_x = x_start; pos_x < x_len; pos_x++)
+            if (in_frame(pos_x, pos_y, frame_size))
+                ((char*)frame.data.data())[pos_y * frame_size.width + pos_x] = '#';
     }
 
-    for (int pos_y = (int) (y + 2); pos_y < frame_size.height; pos_y++) {
-        const int x_len = (int) (pos_y > (pos_y + 3) ? x + 3 : x + 4);
-        const int x_start = (int) (pos_y > (pos_y + 3) ? x - 1 : x - 2);
-        for (int pos_x = x_start; pos_x < x_len; pos_x++) {
-            if (in_frame(pos_x, pos_y, frame_size)) {
-                ((char*) frame.data.data())[pos_y * frame_size.width + pos_x] = '#';
-            }
-        }
+    for (int pos_y = (int)(y + 2); pos_y < frame_size.height; pos_y++)
+    {
+        const int x_len = (int)(pos_y > (pos_y + 3) ? x + 3 : x + 4);
+        const int x_start = (int)(pos_y > (pos_y + 3) ? x - 1 : x - 2);
+        for (int pos_x = x_start; pos_x < x_len; pos_x++)
+            if (in_frame(pos_x, pos_y, frame_size))
+                ((char*)frame.data.data())[pos_y * frame_size.width + pos_x] = '#';
     }
 }
